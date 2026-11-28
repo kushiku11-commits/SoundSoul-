@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-musicmat-033f4920-56fa-4057-a61d-8683d009b843</string>
+    <string name="recaptcha_site_key" translatable="false">6LdVNDcuAAAAADWS4OxGL9Z48Q-IvhyQ_lW-lcbL</string>
+</resources>

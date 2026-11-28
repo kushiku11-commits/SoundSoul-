@@ -1,0 +1,6 @@
+{
+  "name": "Music Match",
+  "description": "Платформа музыкальной совместимости, трекер Spotify Blend экспериментов, аналитика воронки Threads и AI-студия запуска медиа-стартапа.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,216 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isScore(v) {
+      return v is int && v >= 0 && v <= 100;
+    }
+
+    function isCount(v, maxVal) {
+      return v is int && v >= 0 && v <= maxVal;
+    }
+
+    function isValidRubric(r) {
+      return r is string && r in ['EXPERIMENT', 'GUESS_PERSON', 'CONFLICT', 'TWIN_PROJECT'];
+    }
+
+    function isValidExperiment(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.code is string && data.code.size() >= 1 && data.code.size() <= 20 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             isValidRubric(data.rubric) &&
+             data.platform is string && data.platform in ['THREADS', 'INSTAGRAM', 'TIKTOK', 'TELEGRAM', 'OFFLINE'] &&
+             isScore(data.spotifyTasteMatch) &&
+             isScore(data.genreSimilarity) &&
+             isScore(data.artistOverlap) &&
+             isScore(data.listeningMood) &&
+             isScore(data.newMusicAffinity) &&
+             isScore(data.eraPreference) &&
+             isScore(data.tempoPreference) &&
+             isScore(data.discoveryBehavior) &&
+             isScore(data.computedMatchScore) &&
+             isCount(data.sharedArtistsCount, 500) &&
+             data.unexpectedMatch is string && data.unexpectedMatch.size() <= 160 &&
+             data.recommendedTrack is string && data.recommendedTrack.size() <= 160 &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             isCount(data.views, 100000000) &&
+             isCount(data.likes, 10000000) &&
+             isCount(data.comments, 1000000) &&
+             isCount(data.participants, 1000000) &&
+             isCount(data.blendsCompleted, 1000000) &&
+             isCount(data.shares, 1000000) &&
+             isCount(data.newFollowers, 1000000);
+    }
+
+    function isValidContentPost(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 4000 &&
+             isValidRubric(data.rubric) &&
+             data.platform is string && data.platform in ['THREADS', 'INSTAGRAM', 'TIKTOK', 'TELEGRAM'] &&
+             data.status is string && data.status in ['IDEA', 'DRAFT', 'PUBLISHED'];
+    }
+
+    function isValidGrowthPlan(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.planType is string && data.planType in ['WEEKLY', 'ROADMAP'] &&
+             data.completedKeys is list && data.completedKeys.size() <= 30 &&
+             (data.completedKeys.size() == 0 || (data.completedKeys[0] is string && data.completedKeys[0].size() <= 64)) &&
+             isCount(data.targetRevenueKzt, 1000000000) &&
+             data.activeStage is int && data.activeStage >= 1 && data.activeStage <= 3;
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /experiments/{experimentId} {
+        allow get: if isOwner(userId) && isValidId(experimentId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(experimentId) &&
+                         isValidExperiment(incoming(), userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'code', 'title', 'rubric', 'platform',
+                           'spotifyTasteMatch', 'genreSimilarity', 'artistOverlap',
+                           'listeningMood', 'newMusicAffinity', 'eraPreference',
+                           'tempoPreference', 'discoveryBehavior', 'computedMatchScore',
+                           'sharedArtistsCount', 'unexpectedMatch', 'recommendedTrack',
+                           'notes', 'views', 'likes', 'comments', 'participants',
+                           'blendsCompleted', 'shares', 'newFollowers', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'code', 'title', 'rubric', 'platform',
+                           'spotifyTasteMatch', 'genreSimilarity', 'artistOverlap',
+                           'listeningMood', 'newMusicAffinity', 'eraPreference',
+                           'tempoPreference', 'discoveryBehavior', 'computedMatchScore',
+                           'sharedArtistsCount', 'unexpectedMatch', 'recommendedTrack',
+                           'notes', 'views', 'likes', 'comments', 'participants',
+                           'blendsCompleted', 'shares', 'newFollowers', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         isValidId(experimentId) &&
+                         isValidExperiment(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         (
+                           // Action: Edit full experiment details and/or funnel metrics
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'code', 'title', 'rubric', 'platform',
+                             'spotifyTasteMatch', 'genreSimilarity', 'artistOverlap',
+                             'listeningMood', 'newMusicAffinity', 'eraPreference',
+                             'tempoPreference', 'discoveryBehavior', 'computedMatchScore',
+                             'sharedArtistsCount', 'unexpectedMatch', 'recommendedTrack',
+                             'notes', 'views', 'likes', 'comments', 'participants',
+                             'blendsCompleted', 'shares', 'newFollowers', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(experimentId);
+      }
+
+      match /posts/{postId} {
+        allow get: if isOwner(userId) && isValidId(postId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(postId) &&
+                         isValidContentPost(incoming(), userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'body', 'rubric', 'platform', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'body', 'rubric', 'platform', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         isValidId(postId) &&
+                         isValidContentPost(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         (
+                           // Action: Update post content or publishing status
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'body', 'rubric', 'platform', 'status', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(postId);
+      }
+
+      match /plans/{planId} {
+        allow get: if isOwner(userId) && isValidId(planId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         isValidGrowthPlan(incoming(), userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'planType', 'completedKeys', 'targetRevenueKzt', 'activeStage', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'planType', 'completedKeys', 'targetRevenueKzt', 'activeStage', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         isValidGrowthPlan(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().planType == existing().planType &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         (
+                           // Action: Update checklist progress, revenue goal, or startup stage
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'completedKeys', 'targetRevenueKzt', 'activeStage', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(planId);
+      }
+    }
+  }
+}

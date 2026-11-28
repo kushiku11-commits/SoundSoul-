@@ -1,0 +1,267 @@
+{
+  "entities": {
+    "Experiment": {
+      "title": "Experiment",
+      "description": "A Music Match / Spotify Blend social experiment with compatibility algorithm scores and funnel analytics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "code": {
+          "type": "string",
+          "description": "Short experiment code such as #001."
+        },
+        "title": {
+          "type": "string",
+          "description": "Anonymized experiment title or matchup label."
+        },
+        "rubric": {
+          "type": "string",
+          "enum": ["EXPERIMENT", "GUESS_PERSON", "CONFLICT", "TWIN_PROJECT"],
+          "description": "Content pillar category."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["THREADS", "INSTAGRAM", "TIKTOK", "TELEGRAM", "OFFLINE"],
+          "description": "Distribution channel."
+        },
+        "spotifyTasteMatch": {
+          "type": "integer",
+          "description": "Spotify Blend taste match percentage (0-100)."
+        },
+        "genreSimilarity": {
+          "type": "integer",
+          "description": "Genre similarity score (0-100, weight 20%)."
+        },
+        "artistOverlap": {
+          "type": "integer",
+          "description": "Artist overlap score (0-100, weight 20%)."
+        },
+        "listeningMood": {
+          "type": "integer",
+          "description": "Listening mood alignment (0-100, weight 15%)."
+        },
+        "newMusicAffinity": {
+          "type": "integer",
+          "description": "New music discovery affinity (0-100, weight 15%)."
+        },
+        "eraPreference": {
+          "type": "integer",
+          "description": "Music era preference match (0-100, weight 10%)."
+        },
+        "tempoPreference": {
+          "type": "integer",
+          "description": "Tempo/BPM match (0-100, weight 10%)."
+        },
+        "discoveryBehavior": {
+          "type": "integer",
+          "description": "Discovery behavior match (0-100, weight 10%)."
+        },
+        "computedMatchScore": {
+          "type": "integer",
+          "description": "Weighted Music Match Score (0-100)."
+        },
+        "sharedArtistsCount": {
+          "type": "integer",
+          "description": "Number of shared artists found."
+        },
+        "unexpectedMatch": {
+          "type": "string",
+          "description": "Most surprising shared artist or track."
+        },
+        "recommendedTrack": {
+          "type": "string",
+          "description": "Track exchanged or recommended during the experiment."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Qualitative insights and audience reactions."
+        },
+        "views": {
+          "type": "integer",
+          "description": "Total post impressions/views."
+        },
+        "likes": {
+          "type": "integer",
+          "description": "Total post likes."
+        },
+        "comments": {
+          "type": "integer",
+          "description": "Total post comments."
+        },
+        "participants": {
+          "type": "integer",
+          "description": "Users who volunteered to participate."
+        },
+        "blendsCompleted": {
+          "type": "integer",
+          "description": "Completed Blend or compatibility sessions."
+        },
+        "shares": {
+          "type": "integer",
+          "description": "Total reposts and shares."
+        },
+        "newFollowers": {
+          "type": "integer",
+          "description": "New followers attributed to this experiment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "code",
+        "title",
+        "rubric",
+        "platform",
+        "spotifyTasteMatch",
+        "genreSimilarity",
+        "artistOverlap",
+        "listeningMood",
+        "newMusicAffinity",
+        "eraPreference",
+        "tempoPreference",
+        "discoveryBehavior",
+        "computedMatchScore",
+        "sharedArtistsCount",
+        "unexpectedMatch",
+        "recommendedTrack",
+        "notes",
+        "views",
+        "likes",
+        "comments",
+        "participants",
+        "blendsCompleted",
+        "shares",
+        "newFollowers",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContentPost": {
+      "title": "ContentPost",
+      "description": "A social media post idea, draft, or published piece mapped to the 40/30/20/10 content mix.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Hook or title of the post."
+        },
+        "body": {
+          "type": "string",
+          "description": "Full text body ready to copy or share."
+        },
+        "rubric": {
+          "type": "string",
+          "enum": ["EXPERIMENT", "GUESS_PERSON", "CONFLICT", "TWIN_PROJECT"],
+          "description": "Content rubric pillar."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["THREADS", "INSTAGRAM", "TIKTOK", "TELEGRAM"],
+          "description": "Target social platform."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["IDEA", "DRAFT", "PUBLISHED"],
+          "description": "Publishing workflow state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "body",
+        "rubric",
+        "platform",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GrowthPlan": {
+      "title": "GrowthPlan",
+      "description": "Tracks weekly sprint execution, 90-day roadmap stage, revenue goals in KZT, and KZ launch compliance checklist.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "planType": {
+          "type": "string",
+          "enum": ["WEEKLY", "ROADMAP"],
+          "description": "Type of checklist or growth tracker."
+        },
+        "completedKeys": {
+          "type": "array",
+          "description": "List of completed checklist item IDs (max 30)."
+        },
+        "targetRevenueKzt": {
+          "type": "integer",
+          "description": "Monthly revenue goal in Kazakhstani Tenge (KZT)."
+        },
+        "activeStage": {
+          "type": "integer",
+          "description": "Current 90-day startup stage (1, 2, or 3)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "planType",
+        "completedKeys",
+        "targetRevenueKzt",
+        "activeStage",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/experiments/{experimentId}": {
+      "schema": { "$ref": "#/entities/Experiment" },
+      "description": "User-owned Music Match & Spotify Blend experiments and KPI analytics."
+    },
+    "/users/{userId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/ContentPost" },
+      "description": "User-owned social media content posts organized by the 40/30/20/10 rubric balance."
+    },
+    "/users/{userId}/plans/{planId}": {
+      "schema": { "$ref": "#/entities/GrowthPlan" },
+      "description": "User-owned weekly sprint checklist and 90-day startup launch roadmap state."
+    }
+  }
+}
